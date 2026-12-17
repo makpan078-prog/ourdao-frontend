@@ -577,6 +577,21 @@ export const daoRead = {
     return { totalMembers, activeMembers, treasuryBalance, totalLoans: null }
   },
 
+  // #809: single overview read for the treasury page.
+  // Fetches treasury balance, total staked, and pending commitments in parallel.
+  getTreasurySummary: async (): Promise<{
+    treasuryBalance: bigint | null
+    totalStaked: bigint | null
+    pendingCommitments: bigint | null
+  } | null> => {
+    const [treasuryBalance, totalStaked, pendingCommitments] = await Promise.all([
+      read<'get_treasury_balance', bigint>('get_treasury_balance'),
+      read<'get_total_staked', bigint>('get_total_staked').catch(() => null),
+      read<'get_pending_commitments', bigint>('get_pending_commitments').catch(() => null),
+    ])
+    return { treasuryBalance, totalStaked, pendingCommitments }
+  },
+
   // #644 — single overview read for a member profile page.
   getMemberOverview: async (
     address: string
